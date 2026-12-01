@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Getting Started with React</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        h2 {
+            margin-top: 40px;
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 4px;
+        }
+
+        li {
+            margin-bottom: 12px;
+        }
+
+        code {
+            background-color: #f0f0f0;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        pre {
+            background-color: #f0f0f0;
+            padding: 12px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 12px 0;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 6px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #f0f0f0;
+        }
+
+        .diagram {
+            margin: 20px 0;
+        }
+
+        .diagram svg {
+            width: 100%;
+            height: auto;
+        }
+
+        .note {
+            background-color: #eef5ff;
+            border-left: 5px solid #4a86d8;
+            padding: 10px 14px;
+            margin: 16px 0;
+        }
+
+        .warning {
+            background-color: #fff4e5;
+            border-left: 5px solid #f0a020;
+            padding: 10px 14px;
+            margin: 16px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Getting Started with React</h1>
+    <p>
+        This page walks you through making a React app that talks to your own Express server, then hosting
+        it on Render. Read the first two sections before starting the steps. They explain how the pieces
+        fit together.
+    </p>
+
+    <h2 id="idea">Why React Needs a Build Step</h2>
+    <p>
+        All semester, the files you wrote were the files the browser ran. React breaks that in two ways:
+    </p>
+    <ul>
+        <li><strong>JSX:</strong> in React you write HTML right inside JavaScript, like
+            <code>return &lt;h1&gt;Hello!&lt;/h1&gt;;</code>. No browser understands that.</li>
+        <li><strong>Imports:</strong> <code>import { useState } from "react";</code> points into your
+            <code>node_modules</code> folder, which the browser can't see.</li>
+    </ul>
+    <p>
+        So we use <strong>Vite</strong> (pronounced "veet"), a <strong>build tool</strong>. When you
+        <strong>build</strong>, Vite translates your JSX into plain JavaScript (this is called
+        <strong>transpiling</strong>), glues your code and React together into one <code>.js</code> file
+        (<strong>bundling</strong>), and writes out ordinary HTML, CSS, and JavaScript files.
+    </p>
+    <div class="note">
+        <strong>How we'll set it up:</strong> we tell Vite to write those files straight into our Express server's
+        <code>public/</code> folder. Express serves them with <code>express.static("public")</code>, exactly
+        like your past assignments. The only difference is that Vite writes the files in
+        <code>public/</code> now, not you.
+    </div>
+
+    <h2 id="big-picture">The Big Picture</h2>
+    <p>
+        Two programs run while you work, each started in its own terminal. Vite only writes files. Express is
+        the only thing the browser ever talks to.
+    </p>
+    <figure class="diagram">
+        <svg viewBox="0 0 900 530" xmlns="http://www.w3.org/2000/svg" role="img"
+            aria-label="Diagram: npm run watch starts Vite, which builds client/src into server/public. node --watch server.js starts Express, which sends the page from public and answers /get/food from server.js. The browser at localhost:3000 talks only to Express.">
+            <defs>
+                <marker id="arrowGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                    orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#555" />
+                </marker>
+                <marker id="arrowPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                    orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#7a5cc7" />
+                </marker>
+                <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                    orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#2b6cb0" />
+                </marker>
+            </defs>
+
+            <g font-family="Arial, sans-serif">
+                <!-- Terminals and the browser address bar: what starts each piece -->
+                <rect x="20" y="20" width="210" height="72" rx="6" fill="#1e1e1e" />
+                <text x="32" y="42" font-size="11" fill="#aaa">Terminal 2 (in client/)</text>
+                <text x="32" y="72" font-size="13" fill="#7ee787" font-family="Menlo, Consolas, monospace">$ npm run watch</text>
+
+                <rect x="320" y="20" width="240" height="72" rx="6" fill="#1e1e1e" />
+                <text x="332" y="42" font-size="11" fill="#aaa">Terminal 1 (in server/)</text>
+                <text x="332" y="72" font-size="13" fill="#7ee787" font-family="Menlo, Consolas, monospace">$ node --watch server.js</text>
+
+                <rect x="700" y="20" width="180" height="72" rx="6" fill="#fff" stroke="#999" />
+                <text x="712" y="42" font-size="11" fill="#777">You visit</text>
+                <text x="712" y="72" font-size="13" fill="#2b6cb0" font-family="Menlo, Consolas, monospace">localhost:3000</text>
+
+                <line x1="125" y1="92" x2="125" y2="128" stroke="#555" stroke-width="2" marker-end="url(#arrowGray)" />
+                <text x="133" y="115" font-size="11" fill="#555">starts</text>
+                <line x1="440" y1="92" x2="440" y2="128" stroke="#555" stroke-width="2" marker-end="url(#arrowGray)" />
+                <text x="448" y="115" font-size="11" fill="#555">starts</text>
+                <line x1="790" y1="92" x2="790" y2="128" stroke="#555" stroke-width="2" marker-end="url(#arrowGray)" />
+                <text x="798" y="115" font-size="11" fill="#555">opens</text>
+
+                <!-- Vite: the builder -->
+                <rect x="20" y="130" width="210" height="290" rx="8" fill="#f4effc" stroke="#7a5cc7" stroke-width="2" />
+                <text x="36" y="158" font-size="18" font-weight="bold" fill="#222">Vite</text>
+                <text x="36" y="176" font-size="12" font-style="italic" fill="#555">the builder</text>
+
+                <rect x="36" y="192" width="178" height="104" rx="6" fill="#fff" stroke="#7a5cc7" />
+                <text x="48" y="214" font-size="13" font-weight="bold" fill="#222" font-family="Menlo, Consolas, monospace">client/src/</text>
+                <text x="48" y="236" font-size="12" fill="#222" font-family="Menlo, Consolas, monospace">App.jsx</text>
+                <text x="48" y="254" font-size="12" fill="#222" font-family="Menlo, Consolas, monospace">main.jsx</text>
+                <text x="48" y="282" font-size="11" font-style="italic" fill="#7a5cc7">You edit these</text>
+
+                <text x="36" y="324" font-size="12" font-weight="bold" fill="#222">What it does:</text>
+                <text x="36" y="344" font-size="12" fill="#222">Turns JSX into plain JS</text>
+                <text x="36" y="362" font-size="12" fill="#222">Bundles React + your code</text>
+                <text x="36" y="380" font-size="12" fill="#222">into one .js file</text>
+                <text x="36" y="404" font-size="12" font-style="italic" fill="#555">Not a web server here</text>
+
+                <!-- Vite writes into Express's public folder -->
+                <line x1="214" y1="244" x2="334" y2="244" stroke="#7a5cc7" stroke-width="2.5" marker-end="url(#arrowPurple)" />
+                <text x="275" y="222" font-size="11" fill="#7a5cc7" text-anchor="middle">writes files</text>
+                <text x="275" y="236" font-size="11" fill="#7a5cc7" text-anchor="middle">on every save</text>
+
+                <!-- Express: the server -->
+                <rect x="320" y="130" width="240" height="290" rx="8" fill="#ecf7ee" stroke="#3c9a50" stroke-width="2" />
+                <text x="336" y="158" font-size="18" font-weight="bold" fill="#222">Express</text>
+                <text x="336" y="176" font-size="12" font-style="italic" fill="#555">the server, port 3000</text>
+
+                <rect x="336" y="192" width="208" height="104" rx="6" fill="#fff" stroke="#3c9a50" />
+                <text x="348" y="214" font-size="13" font-weight="bold" fill="#222" font-family="Menlo, Consolas, monospace">public/</text>
+                <text x="348" y="236" font-size="12" fill="#222" font-family="Menlo, Consolas, monospace">index.html</text>
+                <text x="348" y="254" font-size="12" fill="#222" font-family="Menlo, Consolas, monospace">assets/index-C0VpFDp3.js</text>
+                <text x="348" y="282" font-size="11" font-style="italic" fill="#2f7a40">Written by Vite. Don't edit.</text>
+
+                <rect x="336" y="308" width="208" height="96" rx="6" fill="#fff" stroke="#3c9a50" />
+                <text x="348" y="330" font-size="13" font-weight="bold" fill="#222" font-family="Menlo, Consolas, monospace">server.js</text>
+                <text x="348" y="352" font-size="12" fill="#222" font-family="Menlo, Consolas, monospace">app.get("/get/food", …)</text>
+                <text x="348" y="388" font-size="11" font-style="italic" fill="#2f7a40">You edit this</text>
+
+                <!-- Browser and Express talk over HTTP -->
+                <line x1="698" y1="232" x2="548" y2="232" stroke="#2b6cb0" stroke-width="2" marker-end="url(#arrowBlue)" />
+                <text x="623" y="224" font-size="11" fill="#2b6cb0" text-anchor="middle">① GET /</text>
+                <line x1="548" y1="258" x2="698" y2="258" stroke="#2b6cb0" stroke-width="2" marker-end="url(#arrowBlue)" />
+                <text x="623" y="274" font-size="11" fill="#2b6cb0" text-anchor="middle">index.html + .js</text>
+
+                <line x1="698" y1="344" x2="548" y2="344" stroke="#2b6cb0" stroke-width="2" marker-end="url(#arrowBlue)" />
+                <text x="623" y="336" font-size="11" fill="#2b6cb0" text-anchor="middle" font-family="Menlo, Consolas, monospace">② fetch("/get/food")</text>
+                <line x1="548" y1="370" x2="698" y2="370" stroke="#2b6cb0" stroke-width="2" marker-end="url(#arrowBlue)" />
+                <text x="623" y="386" font-size="11" fill="#2b6cb0" text-anchor="middle" font-family="Menlo, Consolas, monospace">{"name":"tacos"}</text>
+
+                <!-- Browser: the front end -->
+                <rect x="700" y="130" width="180" height="290" rx="8" fill="#fff" stroke="#2b6cb0" stroke-width="2" />
+                <path d="M 701 160 L 701 138 Q 701 131 708 131 L 872 131 Q 879 131 879 138 L 879 160 Z" fill="#e8f0fb" />
+                <circle cx="714" cy="145" r="4" fill="#f05f57" />
+                <circle cx="726" cy="145" r="4" fill="#fbbe2e" />
+                <circle cx="738" cy="145" r="4" fill="#2ac840" />
+                <rect x="750" y="137" width="122" height="16" rx="8" fill="#fff" />
+                <text x="758" y="149" font-size="10" fill="#444" font-family="Menlo, Consolas, monospace">localhost:3000</text>
+
+                <text x="714" y="192" font-size="15" font-weight="bold" fill="#222">Hello from React!</text>
+                <rect x="714" y="206" width="84" height="24" rx="4" fill="#efefef" stroke="#888" />
+                <text x="756" y="222" font-size="12" fill="#222" text-anchor="middle">Get a food</text>
+                <text x="714" y="254" font-size="12" fill="#222">The server says: tacos</text>
+
+                <line x1="714" y1="288" x2="866" y2="288" stroke="#ccc" />
+                <text x="714" y="312" font-size="13" font-weight="bold" fill="#222">The front end</text>
+                <text x="714" y="332" font-size="12" fill="#222">Vite's built React code,</text>
+                <text x="714" y="350" font-size="12" fill="#222">running in the browser.</text>
+                <text x="714" y="376" font-size="12" fill="#2b6cb0">① loads the page</text>
+                <text x="714" y="394" font-size="12" fill="#2b6cb0">② asks for data</text>
+
+                <!-- Notes -->
+                <rect x="20" y="440" width="300" height="72" rx="6" fill="#fafafa" stroke="#999" stroke-dasharray="5 4" />
+                <text x="32" y="462" font-size="12" font-weight="bold" fill="#555">Not used here: npm run dev</text>
+                <text x="32" y="481" font-size="11" fill="#555">Its preview at localhost:5173 is React only.</text>
+                <text x="32" y="498" font-size="11" fill="#555">It doesn't know your /get/food route.</text>
+
+                <rect x="340" y="440" width="540" height="72" rx="6" fill="#fafafa" stroke="#999" stroke-dasharray="5 4" />
+                <text x="352" y="462" font-size="12" font-weight="bold" fill="#555">On Render</text>
+                <text x="352" y="481" font-size="11" fill="#555">Only the green box runs. The built files are already in public/ (you pushed them),</text>
+                <text x="352" y="498" font-size="11" fill="#555">so Render never runs Vite. The browser side works exactly the same.</text>
+            </g>
+        </svg>
+    </figure>
+    <p>Where things go:</p>
+    <ul>
+        <li>To change the <strong>page</strong>, edit <code>client/src</code>.</li>
+        <li>To change the <strong>API</strong>, edit <code>server/server.js</code>.</li>
+        <li><strong>Never edit <code>server/public</code>.</strong> Vite deletes and rewrites it on every
+            build.</li>
+    </ul>
+
+    <h2 id="node">Step 0: Check Node</h2>
+<pre><code>node -v</code></pre>
+    <p>
+        You need <strong>20.19 or newer</strong> (or 22.12 or newer). If yours is older, reinstall the
+        <strong>LTS</strong> version from the <a href="node-setup.html">Node setup</a> page.
+    </p>
+
+    <h2 id="create">Step 1: Create the React Project</h2>
+    <p>In the VS Code terminal, starting in your <code>csc336-fall2026</code> folder:</p>
+<pre><code>mkdir react-test
+cd react-test
+npm create vite@latest client -- --template react
+cd client
+npm install</code></pre>
+    <ul>
+        <li><code>npm create vite</code> copies a starter project into a new <code>client</code> folder.
+            <code>--template react</code> picks plain React with JavaScript. If it asks to <strong>install
+            and start now</strong>, answer <strong>No</strong>.</li>
+        <li><code>npm install</code> downloads React and Vite into <code>client/node_modules</code>, the same
+            way it downloaded Express before.</li>
+    </ul>
+    <p>Vite made a lot of files. These are the ones that matter:</p>
+    <table>
+        <tr>
+            <th>File</th>
+            <th>What it is</th>
+        </tr>
+        <tr>
+            <td><code>src/App.jsx</code></td>
+            <td>Your page. <strong>You'll edit this all the time.</strong></td>
+        </tr>
+        <tr>
+            <td><code>src/main.jsx</code></td>
+            <td>Draws <code>App</code> inside the page's <code>&lt;div id="root"&gt;</code>. Leave it alone.</td>
+        </tr>
+        <tr>
+            <td><code>index.html</code></td>
+            <td>The one and only HTML page: an empty <code>&lt;div id="root"&gt;</code> that React fills in.
+                Only change its <code>&lt;title&gt;</code>.</td>
+        </tr>
+        <tr>
+            <td><code>vite.config.js</code>, <code>package.json</code></td>
+            <td>Vite's settings and the project's commands. You'll edit each once, in Step 5.</td>
+        </tr>
+    </table>
+    <p>
+        You can ignore the other files for now. Note that <code>client/public</code> is Vite's folder for
+        things like the tab icon. It is <strong>not</strong> your Express <code>public</code> folder.
+    </p>
+
+    <h2 id="dev">Step 2: Run the Starter App</h2>
+<pre><code>npm run dev</code></pre>
+    <p>
+        Open <a href="http://localhost:5173" target="_blank">localhost:5173</a> and click the counter. Then
+        change the <code>Get started</code> text in <code>src/App.jsx</code> and save: the page updates
+        instantly. Press <strong>Ctrl+C</strong> to stop it.
+    </p>
+    <div class="note">
+        This is Vite's <strong>dev server</strong>, a quick preview of the front end only. It doesn't know
+        about your Express routes, so we won't use it once we have a server.
+    </div>
+
+    <h2 id="hello">Step 3: Hello World</h2>
+    <p>Replace everything in <code>src/App.jsx</code> with:</p>
+<pre><code>// A component is a function that returns what should be on the page.
+// Its name must start with a capital letter.
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Hello from React!&lt;/h1&gt;
+      &lt;p&gt;This page was built by Vite.&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+// main.jsx imports App, so we have to export it.
+export default App;</code></pre>
+    <p>
+        A component returns <strong>one</strong> outer element, so everything is wrapped in a
+        <code>&lt;div&gt;</code>. Also delete everything inside <code>src/index.css</code> (keep the empty
+        file) to get rid of the starter styles.
+    </p>
+
+    <h2 id="server">Step 4: Make the Express Server</h2>
+    <p>
+        Same setup as <a href="07-express-hosting.html">Assignment 7</a>, in a <code>server</code> folder next
+        to <code>client</code>. From <code>react-test</code>:
+    </p>
+<pre><code>mkdir server
+cd server</code></pre>
+    <ol>
+        <li>Make <code>server/package.json</code>:
+<pre><code>{
+  "type": "module"
+}</code></pre>
+            Then run <code>npm install express</code>.
+        </li>
+        <li>Make <code>server/.gitignore</code> containing one line: <code>node_modules</code></li>
+        <li>Make <code>server/server.js</code>:
+<pre><code>import express from "express";
+
+const app = express();
+
+// public/ is where Vite puts the built React app (see client/vite.config.js).
+app.use(express.static("public"));
+
+// An API route for React to call with fetch("/get/food").
+app.get("/get/food", (req, res) => {
+    let foods = ["pizza", "tacos", "ramen", "pancakes", "falafel"];
+    let index = Math.floor(Math.random() * foods.length);
+
+    let data = { name: foods[index] };
+    res.json(data);
+});
+
+// Render picks the port. On your computer, it's 3000.
+const port = process.env.PORT || 3000;
+app.listen(port, () => {
+    console.log("Server running on http://localhost:" + port);
+});</code></pre>
+        </li>
+    </ol>
+    <p>Don't make <code>server/public</code> yourself. Vite makes it.</p>
+
+    <h2 id="config">Step 5: Point Vite at <code>server/public</code></h2>
+    <ol>
+        <li>Edit <code>client/vite.config.js</code> (the <code>build</code> part is new):
+<pre><code>import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react()],
+  build: {
+    // Where to put the built files: up one folder, then into server/public
+    outDir: "../server/public",
+    // Delete the old build before writing the new one
+    emptyOutDir: true,
+  },
+})</code></pre>
+        </li>
+        <li>In <code>client/package.json</code>, add a <code>watch</code> line to <code>"scripts"</code>
+            (each line except the last ends with a comma):
+<pre><code>"scripts": {
+  "dev": "vite",
+  "build": "vite build",
+  "watch": "vite build --watch",
+  "lint": "oxlint",
+  "preview": "vite preview"
+},</code></pre>
+            <code>npm run build</code> builds once. <code>npm run watch</code> keeps running and rebuilds
+            every time you save.
+        </li>
+    </ol>
+
+    <h2 id="run">Step 6: Run It</h2>
+    <p>Open a second terminal (the <strong>+</strong> on VS Code's terminal panel). From
+        <code>csc336-fall2026</code>:</p>
+    <table>
+        <tr>
+            <th>Terminal</th>
+            <th>Commands</th>
+            <th>What it does</th>
+        </tr>
+        <tr>
+            <td>1: server</td>
+            <td><code>cd react-test/server</code><br><code>node --watch server.js</code></td>
+            <td>Runs Express. <code>--watch</code> restarts it whenever you save <code>server.js</code>.</td>
+        </tr>
+        <tr>
+            <td>2: builder</td>
+            <td><code>cd react-test/client</code><br><code>npm run watch</code></td>
+            <td>Rebuilds into <code>server/public</code> whenever you save a React file.</td>
+        </tr>
+    </table>
+    <p>
+        Visit <a href="http://localhost:3000" target="_blank">localhost:3000</a> (Express, not 5173). You
+        should see "Hello from React!"
+    </p>
+    <p>
+        Open <code>server/public</code> in VS Code. It has an <code>index.html</code> and an
+        <code>assets/index-....js</code> file. The <code>.js</code> file is React plus your code, transpiled
+        and compressed onto a single line. If you search it for "Hello from React", you'll find your text.
+    </p>
+    <div class="note">
+        <strong>While you work:</strong> save a file, wait for terminal 2 to say <code>built in</code>,
+        then <strong>refresh</strong> the browser.
+    </div>
+
+    <h2 id="fetch">Step 7: Talk to the Server</h2>
+    <p>Replace <code>src/App.jsx</code> with:</p>
+<pre><code>import { useState } from "react";
+
+function App() {
+  // food is a piece of state: data that, when it changes, should change the page.
+  // setFood is the ONLY way to change it. Calling setFood tells React to redraw.
+  const [food, setFood] = useState("");
+
+  // The same fetch code as Assignment 8. "/get/food" goes to the same server
+  // that sent us this page, so we don't need "http://localhost:3000" in front.
+  async function getFood() {
+    let response = await fetch("/get/food");
+    let data = await response.json();
+    setFood(data.name);
+  }
+
+  // onClick={getFood} is React's version of addEventListener("click", getFood).
+  // {food} puts the current value of food into the page.
+  return (
+    &lt;div&gt;
+      &lt;h1&gt;Hello from React!&lt;/h1&gt;
+      &lt;button onClick={getFood}&gt;Get a food&lt;/button&gt;
+      &lt;p&gt;The server says: {food}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;</code></pre>
+    <p>
+        Save, wait for the build, refresh, and click the button. This code doesn't use
+        <code>querySelector</code> or <code>innerHTML</code>. You change the <strong>data</strong> with
+        <code>setFood</code>, and React updates the <strong>page</strong> to match.
+    </p>
+
+    <h2 id="commit">Step 8: Commit and Push</h2>
+    <p>
+        Push everything in <code>react-test</code>, <strong>including <code>server/public</code></strong>
+        (Render needs the built files). Leave out both <code>node_modules</code> folders: the
+        <code>.gitignore</code> files handle that. If source control shows thousands of files, a
+        <code>.gitignore</code> is missing.
+    </p>
+    <div class="warning">
+        <strong>Build before you push.</strong> If <code>npm run watch</code> wasn't running when you changed
+        your React code, <code>server/public</code> is out of date and Render will show the old version.
+        When in doubt, run <code>npm run build</code> in <code>client</code> right before you commit.
+    </div>
+
+    <h2 id="render">Step 9: Deploy on Render</h2>
+    <p>
+        Make a new Web Service, just like <a href="render-setup.html#service">Step 3 of the Render
+        setup</a>. Render only runs the server. It never needs to know React or Vite exist.
+    </p>
+    <table>
+        <tr>
+            <th>Field</th>
+            <th>What to put</th>
+        </tr>
+        <tr>
+            <td>Root Directory</td>
+            <td><code>react-test/server</code></td>
+        </tr>
+        <tr>
+            <td>Build Command</td>
+            <td><code>npm install</code></td>
+        </tr>
+        <tr>
+            <td>Start Command</td>
+            <td><code>node server.js</code></td>
+        </tr>
+        <tr>
+            <td>Instance Type</td>
+            <td><strong>Free</strong> (don't add a credit card)</td>
+        </tr>
+    </table>
+    <p>
+        Open your <code>onrender.com</code> link and click the button. After future pushes, click
+        <strong>Manual Deploy</strong>, then <strong>Deploy latest commit</strong>.
+    </p>
+
+    <h2 id="cheat-sheet">Cheat Sheet</h2>
+    <table>
+        <tr>
+            <th>I want to...</th>
+            <th>Do this</th>
+        </tr>
+        <tr>
+            <td>Start working</td>
+            <td>Terminal 1: <code>node --watch server.js</code> in <code>server</code><br>
+                Terminal 2: <code>npm run watch</code> in <code>client</code><br>
+                Browse to <code>localhost:3000</code></td>
+        </tr>
+        <tr>
+            <td>Change the page</td>
+            <td>Edit <code>client/src</code>, save, refresh</td>
+        </tr>
+        <tr>
+            <td>Add an API route</td>
+            <td>Edit <code>server/server.js</code>, save, refresh</td>
+        </tr>
+        <tr>
+            <td>Install a package for React</td>
+            <td><code>npm install ...</code> in <code>client</code></td>
+        </tr>
+        <tr>
+            <td>Install a package for the server (like <code>mongodb</code>)</td>
+            <td><code>npm install ...</code> in <code>server</code></td>
+        </tr>
+        <tr>
+            <td>Update the Render site</td>
+            <td>Build, commit, push, Manual Deploy</td>
+        </tr>
+    </table>
+
+    <h2 id="problems">If Something Goes Wrong</h2>
+    <table>
+        <tr>
+            <th>You see</th>
+            <th>It probably means</th>
+        </tr>
+        <tr>
+            <td><code>Unexpected token '&lt;'</code> ... <code>is not valid JSON</code></td>
+            <td>You're on localhost:5173. Use localhost:3000. (Already on 3000? Your <code>fetch</code> route
+                name doesn't match the one in <code>server.js</code>.)</td>
+        </tr>
+        <tr>
+            <td><code>Cannot GET /</code> on localhost:3000</td>
+            <td>Nothing is built yet. Is <code>npm run watch</code> running? Did you edit
+                <code>vite.config.js</code>? Did you start the server from <strong>inside</strong>
+                <code>server</code>?</td>
+        </tr>
+        <tr>
+            <td>My change isn't showing up</td>
+            <td>Did terminal 2 say <code>built in</code>? Did you refresh? Any errors in terminal 2?</td>
+        </tr>
+        <tr>
+            <td>A blank white page</td>
+            <td>Your React code crashed. Check the Console in the browser's developer tools.</td>
+        </tr>
+        <tr>
+            <td><code>Cannot use import statement outside a module</code></td>
+            <td><code>server/package.json</code> is missing <code>"type": "module"</code>.</td>
+        </tr>
+        <tr>
+            <td>Render shows an old version</td>
+            <td>You didn't build before pushing, or you didn't click Manual Deploy.</td>
+        </tr>
+    </table>
+
+</body>
+
+</html>
