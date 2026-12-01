@@ -41,6 +41,14 @@
             padding: 0;
         }
     </style>
+    <!-- Syntax highlighting for code blocks (highlight.js) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <style>pre code.hljs { background: none; padding: 0; }</style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>
+        hljs.configure({ languages: ["xml", "css", "javascript", "json", "bash"] });
+        hljs.highlightAll();
+    </script>
 </head>
 
 <body>
@@ -126,7 +134,7 @@
         Same rules as before: folder and file names must match exactly. This assignment needs
         <strong>three</strong> files, all inside a new <code>04-ecommerce</code> folder:
     </p>
-    <pre><code>csc336-fall2026/
+    <pre><code class="language-plaintext">csc336-fall2026/
 └── assignments/
     └── 04-ecommerce/
         ├── index.html

@@ -4,6 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <title>Assignment 1: Your First Webpage</title>
+    <!-- Syntax highlighting for code blocks (highlight.js) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <style>pre code.hljs { background: none; padding: 0; }</style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>
+        hljs.configure({ languages: ["xml", "css", "javascript", "json", "bash"] });
+        hljs.highlightAll();
+    </script>
 </head>
 
 <body>
@@ -66,7 +74,7 @@
         so that each assignment has its own unique address and nothing gets overwritten by a later assignment.
         For this assignment, your files need to live in exactly this location, no more, no less, no different:
     </p>
-    <pre><code>csc336-fall2026/              &lt;- the repository you created in the setup instructions
+    <pre><code class="language-plaintext">csc336-fall2026/              &lt;- the repository you created in the setup instructions
 └── assignments/               &lt;- a folder named exactly "assignments"
     └── 01-first-webpage/      &lt;- a folder named exactly "01-first-webpage"
         └── index.html         &lt;- your webpage file, named exactly "index.html"</code></pre>

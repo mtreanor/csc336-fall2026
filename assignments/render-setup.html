@@ -65,6 +65,14 @@
             margin: 16px 0;
         }
     </style>
+    <!-- Syntax highlighting for code blocks (highlight.js) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <style>pre code.hljs { background: none; padding: 0; }</style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>
+        hljs.configure({ languages: ["xml", "css", "javascript", "json", "bash"] });
+        hljs.highlightAll();
+    </script>
 </head>
 
 <body>
@@ -184,7 +192,7 @@ node server.js</code></pre>
         <li>
             <strong>Point it at your repo.</strong> Render asks where your code is. Choose the
             <strong>Public Git Repository</strong> tab, and paste in your repo's URL:
-<pre><code>https://github.com/YOUR-GITHUB-USERNAME/csc336-fall2026</code></pre>
+<pre><code class="language-plaintext">https://github.com/YOUR-GITHUB-USERNAME/csc336-fall2026</code></pre>
             Then click <strong>Connect</strong>. This works because your repo is public. (The other option,
             Git Provider, links your GitHub account to Render. That works too, but you don't need it.)
         </li>
@@ -264,7 +272,7 @@ node server.js</code></pre>
         <li>
             <strong>Your link</strong> is at the top of your service's page, right under its name. It looks
             like this:
-<pre><code>https://yourname-render-test.onrender.com</code></pre>
+<pre><code class="language-plaintext">https://yourname-render-test.onrender.com</code></pre>
             Click it. You should see your hello message, coming from your server, running on Render's
             computer. Refresh it a few times and watch the time change.
         </li>
