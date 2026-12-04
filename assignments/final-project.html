@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Final Project: Full-Stack Web App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        h2 {
+            margin-top: 40px;
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 4px;
+        }
+
+        li {
+            margin-bottom: 12px;
+        }
+
+        code {
+            background-color: #f0f0f0;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        pre {
+            background-color: #f0f0f0;
+            padding: 12px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 12px 0;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 6px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #f0f0f0;
+        }
+
+        .warning {
+            background-color: #fff4e5;
+            border-left: 5px solid #f0a020;
+            padding: 10px 14px;
+            margin: 16px 0;
+        }
+    </style>
+    <!-- Syntax highlighting for code blocks (highlight.js) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <style>pre code.hljs { background: none; padding: 0; }</style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>
+        hljs.configure({ languages: ["xml", "css", "javascript", "json", "bash"] });
+        hljs.highlightAll();
+    </script>
+</head>
+
+<body>
+    <h1>Final Project: Full-Stack Web App</h1>
+
+    <p><strong>Due:</strong> Tuesday, 12/15/26, at 1:50pm.</p>
+
+    <h2>Goal</h2>
+    <p>
+        Build a full-stack web app of your own design: a <strong>React</strong> front end, an
+        <strong>Express</strong> server, and a <strong>MongoDB</strong> database, hosted on <strong>Render</strong>.
+        Your app's data should live in the database, and your app should show that data in a way that's more
+        interesting than a plain list.
+    </p>
+    <p>
+        The topic is up to you. Then pick at least one area from <a href="#deeper">Go Deeper</a> and take it well
+        past what we did in class.
+    </p>
+    <p>
+        Start from the <a href="react-setup.html">Getting Started with React</a> guide, and look at the in-class
+        examples from <a href="https://github.com/mtreanor/csc336-fall2026/tree/main/examples/12-1-26"
+        target="_blank">12/1</a> (React and Express) and
+        <a href="https://github.com/mtreanor/csc336-fall2026/tree/main/examples/11-24-26" target="_blank">11/24</a>
+        (MongoDB).
+    </p>
+
+    <h2 id="ideas">Project Ideas</h2>
+    <p>
+        Use one of these, change one, or make up your own. Each one has data that people edit and a natural way to
+        show it.
+    </p>
+    <table>
+        <tr>
+            <th>Idea</th>
+            <th>What's in the database</th>
+            <th>Showing and editing it</th>
+        </tr>
+        <tr>
+            <td><strong>Habit tracker</strong></td>
+            <td>Habits, and the days each one was done</td>
+            <td>A calendar grid that fills in. Click a day to mark it done or not done.</td>
+        </tr>
+        <tr>
+            <td><strong>Plant or pet care log</strong></td>
+            <td>Plants or pets, with when each was last watered or fed</td>
+            <td>Cards that turn yellow, then red, the longer it's been. A "Watered" button resets it.</td>
+        </tr>
+        <tr>
+            <td><strong>Dining hall rater</strong></td>
+            <td>Foods and their ratings</td>
+            <td>Average stars, a bar chart of the best and worst, sort by rating.</td>
+        </tr>
+        <tr>
+            <td><strong>Music voting</strong></td>
+            <td>Songs and their votes</td>
+            <td>Upvote buttons, a list that re-sorts as votes come in, the top 5 as bars.</td>
+        </tr>
+        <tr>
+            <td><strong>Workout or reading log</strong></td>
+            <td>Entries with numbers and dates</td>
+            <td>Totals per week as bars, personal bests highlighted.</td>
+        </tr>
+        <tr>
+            <td><strong>Tabletop game manager</strong></td>
+            <td>Characters with HP and items</td>
+            <td>HP bars, damage and heal buttons, an editable inventory.</td>
+        </tr>
+        <tr>
+            <td><strong>Flashcards</strong></td>
+            <td>Cards, with how well you know each one</td>
+            <td>Bars showing what you know, a quiz mode that shows weak cards more often.</td>
+        </tr>
+    </table>
+
+    <h2 id="folder-structure">File and Folder Setup</h2>
+    <p>
+        Set up the project the same way as the <a href="react-setup.html">Getting Started</a> guide, but in a
+        <code>final-project</code> folder inside your <code>assignments</code> folder:
+    </p>
+<pre><code class="language-plaintext">csc336-fall2026/
+└── assignments/
+    └── final-project/
+        ├── README.md
+        ├── client/
+        │   ├── src/
+        │   │   ├── main.jsx
+        │   │   ├── App.jsx
+        │   │   ├── CustomComponent1.jsx    (your components, one file each)
+        │   │   ├── CustomComponent2.jsx
+        │   │   └── ...
+        │   ├── vite.config.js
+        │   └── ...                         (the rest of the Vite setup)
+        └── server/
+            ├── .env         (on your computer only, never pushed)
+            ├── .gitignore
+            ├── package.json
+            ├── server.js
+            └── public/      (built by Vite, don't edit)</code></pre>
+
+    <h2>Requirements</h2>
+    <ol>
+        <li>
+            <strong>React components with props</strong><br>
+            At least three components of your own (besides <code>App</code>), each in its own file. Pass data in
+            with props, and at least one component gets a <strong>function</strong> as a prop that it calls when
+            something happens (like <code>onRemove</code> in class).
+        </li>
+        <li>
+            <strong>Load data with <code>useEffect</code></strong><br>
+            When the page opens, load your data from your server in a <code>useEffect</code>.
+        </li>
+        <li>
+            <strong>Store your data in MongoDB</strong><br>
+            At minimum, your app's data is stored in MongoDB, and your server loads it from there
+            (<code>find</code>) to send to the page. Letting users add, change, or remove things from the app is
+            even better, but not required.
+            <br><br>
+            You may need a separate script to fill the database with your starting data, like the list of plants,
+            songs, or creatures your app begins with. For example, a <code>server/seed.js</code> that you run once
+            with <code>node seed.js</code>:
+<pre><code class="language-javascript">import "dotenv/config";
+import { MongoClient } from "mongodb";
+
+const client = new MongoClient(process.env.MONGODB_URI);
+await client.connect();
+const plants = client.db("final").collection("plants");
+
+// Clear out anything from an earlier run, so running this again doesn't add duplicates
+await plants.deleteMany({});
+
+await plants.insertMany([
+    { name: "Fern", lastWatered: "2026-12-01" },
+    { name: "Cactus", lastWatered: "2026-11-15" }
+]);
+
+console.log("Database filled");
+await client.close();</code></pre>
+            If your app does change or remove documents, you'll need each document's <code>_id</code>. It comes to
+            the page as a string, so turn it back into an id on the server with
+            <code>new ObjectId(req.params.id)</code> (import <code>ObjectId</code> from <code>"mongodb"</code>),
+            then use it with <code>updateOne</code> or <code>deleteOne</code>.
+        </li>
+        <li>
+            <strong>Go Deeper in at least one area</strong><br>
+            See the <a href="#deeper">next section</a>. Say which area you picked, and what you did, in your
+            <code>README.md</code>.
+        </li>
+        <li>
+            <strong>Host it on Render</strong><br>
+            Same as the <a href="react-setup.html#render">Getting Started</a> guide, with Root Directory
+            <code>assignments/final-project/server</code>. Add <code>MONGODB_URI</code> in Render's
+            <strong>Environment</strong> tab, like Assignment 8. Remember to commit <code>server/public</code>
+            after your last build.
+        </li>
+        <li>
+            <strong><code>README.md</code></strong><br>
+            In <code>final-project</code>, with:
+            <ul>
+                <li>your Render link at the top,</li>
+                <li>a few sentences on what your app does, and</li>
+                <li>a <strong>Going Deeper</strong> section: which area you picked, what you did, and which files
+                    to look at.</li>
+            </ul>
+            If something isn't working, say so, and explain what you tried.
+        </li>
+        <li>
+            <strong>Code comments</strong><br>
+            Add your own <strong>HAND-WRITTEN</strong> comments to <code>server.js</code> and your components
+            explaining what each part does.
+        </li>
+    </ol>
+
+    <h2 id="deeper">Go Deeper</h2>
+    <p>
+        Pick at least one of these three areas and go well past what we did in class. Each list shows the kinds
+        of things that count. You don't need all of them, but doing one small thing isn't enough. Aim for
+        something that took real effort to learn and is a real part of your app. Doing more than one area is
+        welcome.
+    </p>
+
+    <h3 id="router">1. Multiple Pages with React Router</h3>
+    <p>
+        <a href="https://reactrouter.com/start/declarative/installation" target="_blank">React Router</a> gives
+        your app real pages with their own URLs (<code>/</code>, <code>/plants</code>,
+        <code>/plants/abc123</code>), while it's still one React app. Clicking a link swaps which component is
+        shown without reloading the page, and the back button, bookmarks, and shared links all work.
+    </p>
+    <p>Things that count:</p>
+    <ul>
+        <li>A nav bar with <code>&lt;Link&gt;</code>s to several pages, each its own component.</li>
+        <li>A detail page for one item, with a URL parameter (<code>/plants/:id</code> and
+            <code>useParams</code>) that loads that one document from your server with <code>findOne</code>.</li>
+        <li>Going to a new page from code with <code>useNavigate</code>, for example to the new item's page after
+            a form is submitted.</li>
+        <li>A "page not found" page (<code>path="*"</code>).</li>
+        <li>A shared layout (nav bar and footer) around every page, with <code>&lt;Outlet&gt;</code>.</li>
+    </ul>
+    <p>
+        Install it in <code>client</code> with <code>npm install react-router</code>. Your server also needs a
+        catch-all route, <strong>after</strong> all your other routes, or refreshing on any page but
+        <code>/</code> gives "Cannot GET":
+    </p>
+<pre><code class="language-javascript">// Any URL that isn't a file in public/ or one of the routes above gets index.html,
+// so React Router can decide what to show.
+app.get("/{*splat}", (req, res) => {
+    res.sendFile("index.html", { root: "public" });
+});</code></pre>
+    <p>
+        Start all your server's routes with <code>/api/</code> (like <code>/api/plants</code>). Otherwise a page
+        at <code>/plants</code> and a server route at <code>/plants</code> clash, and refreshing the page shows
+        your JSON instead of your app.
+    </p>
+
+    <h3 id="mongo">2. More MongoDB</h3>
+    <p>
+        Use MongoDB for more than saving and listing one kind of thing. Keep the
+        <a href="https://www.mongodb.com/docs/drivers/node/current/crud/" target="_blank">Node.js CRUD guide</a>
+        and the <a href="https://www.mongodb.com/docs/drivers/node/current/quick-reference/" target="_blank">Quick
+        Reference</a> open.
+    </p>
+    <p>Things that count:</p>
+    <ul>
+        <li><strong>More than one collection</strong> that refer to each other by <code>_id</code>, like lists
+            and the items on each list, or players and their games.</li>
+        <li><strong>Arrays inside documents</strong>, changed with
+            <a href="https://www.mongodb.com/docs/manual/reference/operator/update/" target="_blank">update
+            operators</a> like <code>$push</code> and <code>$pull</code> (comments on a post), and
+            <code>$inc</code> for counters (votes, likes).</li>
+        <li><strong>Calculating on the server</strong> with an
+            <a href="https://www.mongodb.com/docs/manual/aggregation/" target="_blank">aggregation pipeline</a>
+            (<code>$match</code>, <code>$group</code>, <code>$sort</code>): averages per category, totals per week,
+            counts per user. These are a natural fit for your visualization.</li>
+        <li><strong>Search and filters</strong> from the page, using
+            <a href="https://www.mongodb.com/docs/manual/reference/operator/query/" target="_blank">query
+            operators</a> like <code>$regex</code>, <code>$gt</code> and <code>$lt</code>, and
+            <code>$in</code>.</li>
+        <li><strong>Pages of results</strong> with <code>skip</code>, <code>limit</code>, and
+            <code>countDocuments</code> ("Page 2 of 7").</li>
+        <li><strong>A unique index</strong> so the database itself refuses duplicates (two accounts with the same
+            username), and your app shows a useful message when that happens.</li>
+    </ul>
+
+    <h3 id="library">3. A Library</h3>
+    <p>
+        Pick a JavaScript library with some depth and build something real with it. Getting the example from its
+        homepage running doesn't count. It should be connected to your data, and use the library's more advanced
+        features. Install it in <code>client</code> with <code>npm install</code>. Some good choices:
+    </p>
+    <table>
+        <tr>
+            <th>Library</th>
+            <th>What it's for</th>
+            <th>Basic (not enough)</th>
+            <th>Deeper (this counts)</th>
+        </tr>
+        <tr>
+            <td><a href="https://p5js.org/" target="_blank">p5.js</a> with
+                <a href="https://github.com/P5-wrapper/react" target="_blank">@p5-wrapper/react</a></td>
+            <td>Drawing, animation, and interaction (we used it in October)</td>
+            <td>A bouncing ball next to your app</td>
+            <td>A sketch drawn from your database (each item becomes a creature, plant, or shape with its own
+                class), where clicking or dragging in the sketch saves changes back to the database</td>
+        </tr>
+        <tr>
+            <td><a href="https://www.chartjs.org/" target="_blank">Chart.js</a> with
+                <a href="https://react-chartjs-2.js.org/" target="_blank">react-chartjs-2</a></td>
+            <td>Charts</td>
+            <td>One bar chart of fixed numbers</td>
+            <td>Several kinds of charts from your database that update when the data changes, with filters,
+                tooltips, and clicking a bar to open that item</td>
+        </tr>
+        <tr>
+            <td><a href="https://leafletjs.com/" target="_blank">Leaflet</a> with
+                <a href="https://react-leaflet.js.org/" target="_blank">React Leaflet</a></td>
+            <td>Maps</td>
+            <td>A map with one marker</td>
+            <td>Click the map to save a place to the database, custom markers and popups by category, draw a route
+                between saved places</td>
+        </tr>
+        <tr>
+            <td><a href="https://d3js.org/" target="_blank">D3</a></td>
+            <td>Custom data visualizations</td>
+            <td>A copied bar chart</td>
+            <td>Your own visualization (a timeline, a network of linked items, a heatmap) with scales, axes, and
+                animated changes</td>
+        </tr>
+        <tr>
+            <td><a href="https://threejs.org/" target="_blank">Three.js</a> with
+                <a href="https://r3f.docs.pmnd.rs/" target="_blank">React Three Fiber</a></td>
+            <td>3D graphics</td>
+            <td>A spinning cube</td>
+            <td>A 3D scene built from your data (a city where each building is an item), that you can move around
+                in and click on</td>
+        </tr>
+        <tr>
+            <td><a href="https://tonejs.github.io/" target="_blank">Tone.js</a></td>
+            <td>Sound and music</td>
+            <td>Play one note</td>
+            <td>A step sequencer or loop maker where patterns are saved to the database and shared</td>
+        </tr>
+        <tr>
+            <td><a href="https://brm.io/matter-js/" target="_blank">Matter.js</a></td>
+            <td>2D physics</td>
+            <td>Boxes falling on the floor</td>
+            <td>A physics game or toy where levels or creations are saved, loaded, and rated</td>
+        </tr>
+        <tr>
+            <td><a href="https://dndkit.com/" target="_blank">dnd kit</a></td>
+            <td>Drag and drop</td>
+            <td>Reorder one list</td>
+            <td>A board with columns (to do, doing, done) where dragging a card saves its new place to the
+                database</td>
+        </tr>
+    </table>
+    
+
+
+    <h2>A Note on Generative AI</h2>
+    <p>
+        Do not use generative AI tools to write any part of this project. Whatever you do, remember that your goal
+        should be to understand 100% of the code that you turn in.
+    </p>
+
+    <h2>What to Submit</h2>
+    <p>
+        Nothing to submit directly. Push your <code>final-project</code> folder (without <code>.env</code> or
+        <code>node_modules</code>), make sure your Render link works, and make sure your <code>README.md</code>
+        has the link and your Going Deeper section.
+    </p>
+
+</body>
+
+</html>
